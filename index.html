@@ -157,9 +157,58 @@
     font-size: 11px;
     margin-left: 4px;
   }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    gap: 0;
+  }
+  .tab {
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-badge {
+    background: rgba(58,166,255,0.15);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .tag-internal { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-workflow { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-custom-mcp { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-infra { background: rgba(58,166,255,0.15); color: var(--accent); }
+  .tag-identity { background: rgba(248,81,73,0.15); color: var(--red); }
+  .tag-complexity { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .card-quote {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 8px;
+    padding-left: 10px;
+    border-left: 2px solid var(--border);
+  }
   @media (max-width: 600px) {
-    .header, .controls, .container { padding-left: 16px; padding-right: 16px; }
+    .header, .controls, .container, .tabs { padding-left: 16px; padding-right: 16px; }
     input[type="search"] { width: 100%; }
+    .tab { padding: 10px 14px; font-size: 13px; }
   }
 </style>
 </head>
@@ -173,21 +222,43 @@
   </div>
 </div>
 
-<div class="controls">
-  <input type="search" id="search" placeholder="Search apps, reasons, sources...">
-  <button class="filter-btn active" data-filter="all">All</button>
-  <button class="filter-btn" data-filter="no-mcp">No MCP exists</button>
-  <button class="filter-btn" data-filter="broken">Broken / Buggy</button>
-  <button class="filter-btn" data-filter="auth">Auth issues</button>
-  <button class="filter-btn" data-filter="context">Context / Scale</button>
-  <button class="filter-btn" data-filter="platform">Platform issues</button>
-  <button class="filter-btn" data-filter="legacy">Legacy / Enterprise</button>
-  <button class="filter-btn" data-filter="skepticism">Skepticism</button>
-  <button class="filter-btn" data-filter="security">Security Risk</button>
+<div class="tabs">
+  <button class="tab active" data-tab="gaps">MCP Gaps <span class="tab-badge" id="gaps-badge">0</span></button>
+  <button class="tab" data-tab="internal">Internal Apps & Workflows <span class="tab-badge" id="internal-badge">0</span></button>
 </div>
 
-<div class="container">
-  <div class="cards" id="cards"></div>
+<div class="tab-content active" id="tab-gaps">
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search apps, reasons, sources...">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="no-mcp">No MCP exists</button>
+    <button class="filter-btn" data-filter="broken">Broken / Buggy</button>
+    <button class="filter-btn" data-filter="auth">Auth issues</button>
+    <button class="filter-btn" data-filter="context">Context / Scale</button>
+    <button class="filter-btn" data-filter="platform">Platform issues</button>
+    <button class="filter-btn" data-filter="legacy">Legacy / Enterprise</button>
+    <button class="filter-btn" data-filter="skepticism">Skepticism</button>
+    <button class="filter-btn" data-filter="security">Security Risk</button>
+  </div>
+  <div class="container">
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-internal">
+  <div class="controls">
+    <input type="search" id="search-internal" placeholder="Search internal tools, workflows, blockers...">
+    <button class="filter-btn-int active" data-filter="all">All</button>
+    <button class="filter-btn-int" data-filter="internal">Internal Tools</button>
+    <button class="filter-btn-int" data-filter="custom-mcp">Custom MCP Needed</button>
+    <button class="filter-btn-int" data-filter="workflow">Workflow Automation</button>
+    <button class="filter-btn-int" data-filter="identity">Identity / Access</button>
+    <button class="filter-btn-int" data-filter="infra">Infrastructure</button>
+    <button class="filter-btn-int" data-filter="complexity">Complexity Barrier</button>
+  </div>
+  <div class="container">
+    <div class="cards" id="cards-internal"></div>
+  </div>
 </div>
 
 <script>
@@ -866,6 +937,220 @@ const cases = [
   }
 ];
 
+// --- INTERNAL APPS & WORKFLOWS DATA ---
+const internalCases = [
+  {
+    app: "Cloudflare R2 / Custom Game Assets",
+    tags: ["custom-mcp", "infra"],
+    reason: "Developer built a custom MCP server on Cloudflare Workers to manage game assets in R2 blob storage. Works in Claude.ai chat and CLI but NOT in Claude Code Web.",
+    pain: "Custom MCP connectors don't carry over to Claude Code Web remote sessions — forces switching between interfaces.",
+    quote: "",
+    links: [
+      { label: "claude-code #22726", url: "https://github.com/anthropics/claude-code/issues/22726" }
+    ]
+  },
+  {
+    app: "Self-Hosted Internal APIs & Databases",
+    tags: ["custom-mcp", "internal", "infra"],
+    reason: "Set up a custom SSE-based MCP server on own infrastructure to expose internal APIs, databases, and tools to Claude. Works in chat but not in Code Web.",
+    pain: "Three different Claude environments have inconsistent MCP support. Self-hosted MCP server works everywhere except the browser-based coding environment.",
+    quote: "",
+    links: [
+      { label: "claude-code #23251", url: "https://github.com/anthropics/claude-code/issues/23251" }
+    ]
+  },
+  {
+    app: "Internal Support Ticketing System (OpenAI)",
+    tags: ["custom-mcp", "internal", "workflow"],
+    reason: "Custom Python MCP server (FastMCP) for support ticket lookup connects fine via API but OpenAI's Agent Builder completes initialize handshake then NEVER calls tools/list.",
+    pain: "Enterprise developer spent 2 days debugging. Explicitly says custom MCP servers are 'required for enterprise adoption' citing GDPR, HIPAA, SOC2.",
+    quote: "This server does not expose any tools.",
+    links: [
+      { label: "openai-cookbook #2394", url: "https://github.com/openai/openai-cookbook/issues/2394" }
+    ]
+  },
+  {
+    app: "Gmail + CRM + Financial Tools (Claude Teams)",
+    tags: ["identity", "internal", "custom-mcp"],
+    reason: "Built custom Gmail MCP connector with Google Service Account delegation. Also need CRM, financial, and task management connectors for the team.",
+    pain: "Any team member can see the connector URL and connect with zero identity verification. Cannot deploy personal inbox connector because anyone could access another person's email.",
+    quote: "Built 4 rounds of security-reviewed MCP architecture only to discover Claude Teams has no per-user connector scoping.",
+    links: [
+      { label: "claude-code #44980", url: "https://github.com/anthropics/claude-code/issues/44980" }
+    ]
+  },
+  {
+    app: "GitHub Enterprise Server (Internal CA)",
+    tags: ["infra", "internal"],
+    reason: "claude-code-action fails with GitHub Enterprise Server that uses corporate CA certificates. No way to mount custom CAs or override the Docker image.",
+    pain: "'Makes the action non-functional on GHES instances that use internal certificate authorities, which is extremely common in corporate environments.'",
+    quote: "",
+    links: [
+      { label: "claude-code-action #1129", url: "https://github.com/anthropics/claude-code-action/issues/1129" }
+    ]
+  },
+  {
+    app: "Enterprise MCP Registry (Artifactory/Nexus)",
+    tags: ["infra", "internal", "identity"],
+    reason: "Wants to deploy an internal MCP Registry for tool discovery and governance. Official registry assumes public npm, github.com URLs, and unrestricted DB migrations.",
+    pain: "Running it internally requires maintaining a fork. No official Docker image with configurable endpoints. Hardcoded public infrastructure assumptions.",
+    quote: "",
+    links: [
+      { label: "mcp-registry #816", url: "https://github.com/modelcontextprotocol/registry/issues/816" }
+    ]
+  },
+  {
+    app: "ProxMox VE / Self-Hosted Infrastructure",
+    tags: ["infra", "internal"],
+    reason: "Can't connect openapi-mcp-server to self-hosted ProxMox VE cluster. httpx client defaults to verify=True with no override for self-signed certs.",
+    pain: "'This is common in homelab, enterprise internal networks, and development environments.' Must monkey-patch httpx.",
+    quote: "",
+    links: [
+      { label: "awslabs/mcp #3095", url: "https://github.com/awslabs/mcp/issues/3095" }
+    ]
+  },
+  {
+    app: "n8n Workflow Automation Instance",
+    tags: ["workflow", "internal"],
+    reason: "Previously working Claude → n8n connection broke with no changes on user's end. Running enterprise n8n (Docker, enterprise license, 200 concurrency) with production workflows.",
+    pain: "Enterprise user lost AI-powered workflow automation connection. 'Couldn't reach the MCP server' with no clear fix.",
+    quote: "",
+    links: [
+      { label: "n8n #28277", url: "https://github.com/n8n-io/n8n/issues/28277" }
+    ]
+  },
+  {
+    app: "Internal CRM / ERP / Billing / Analytics APIs",
+    tags: ["custom-mcp", "internal", "workflow"],
+    reason: "Platform requires a dedicated integration for every external service. No generic REST/OpenAPI connector exists for AI agents to talk to arbitrary internal APIs.",
+    pain: "'Limits extensibility and creates friction for users who need to connect internal or private APIs.' Unsustainable integration backlog.",
+    quote: "",
+    links: [
+      { label: "hive #3971", url: "https://github.com/aden-hive/hive/issues/3971" }
+    ]
+  },
+  {
+    app: "Internal Security Tools (Netflix-Scale)",
+    tags: ["custom-mcp", "internal"],
+    reason: "Need AI agents to query internal vulnerability databases, submit findings to internal trackers, check compliance. No MCP servers exist for Burp Suite, Nuclei, Metasploit, or internal security tools.",
+    pain: "Must build 6+ custom MCP servers from scratch. Estimated 45-60+ hours of development with credential management, audit logging, and auth.",
+    quote: "",
+    links: [
+      { label: "Personal_AI_Infrastructure #8", url: "https://github.com/sbehrens/Personal_AI_Infrastructure/issues/8" }
+    ]
+  },
+  {
+    app: "JIRA + Deployment Pipelines + Monitoring",
+    tags: ["workflow", "custom-mcp", "internal"],
+    reason: "Developer connected Claude to JIRA, CI/CD pipelines, and monitoring dashboards via custom MCP servers — says this is where the real productivity gains come from.",
+    pain: "Had to build custom MCP servers for each internal tool. 'The model alone isn't enough — the real productivity comes from connecting to where work actually happens.'",
+    quote: "MCP servers are the real game changer, not the model.",
+    links: [
+      { label: "Reddit - r/ClaudeCode", url: "https://www.reddit.com/r/ClaudeCode/comments/1rm367e/mcp_servers_are_the_real_game_changer_not_the/" }
+    ]
+  },
+  {
+    app: "Internal Company Knowledge (Processes, Policies, Docs)",
+    tags: ["internal", "complexity"],
+    reason: "Wants an AI that knows all internal company knowledge — processes, policies, documentation, tribal knowledge. Doesn't know whether to fine-tune or use RAG.",
+    pain: "Classic enterprise question with no simple answer. Must deploy through Slack, Teams, or internal dashboards. Implementation is complex.",
+    quote: "How do I train an AI to know everything about our company?",
+    links: [
+      { label: "Reddit - r/ArtificialInteligence", url: "https://www.reddit.com/r/ArtificialInteligence/comments/1nk6fqb/how_do_i_train_an_ai_to_know_everything_about_our/" }
+    ]
+  },
+  {
+    app: "Web App AI Agent + Multiple MCP Services",
+    tags: ["workflow", "custom-mcp", "complexity"],
+    reason: "Wants to build a web app where an AI agent connects to external/internal services via MCP for real-time task execution and data gathering.",
+    pain: "Developer knows MCP is the right approach but struggles with the architectural pattern for wiring it into a web-based AI agent.",
+    quote: "",
+    links: [
+      { label: "Reddit - r/mcp", url: "https://www.reddit.com/r/mcp/comments/1je8xp0/need_help_building_a_web_appbased_ai_agent/" }
+    ]
+  },
+  {
+    app: "Enterprise Databases (Snowflake, BigQuery, PostgreSQL)",
+    tags: ["internal", "custom-mcp", "identity"],
+    reason: "Before ToolFront MCP, there was no standardized way for AI agents to safely query enterprise databases. Security and access control were major concerns.",
+    pain: "Developer had to build an open-source MCP because AI agents couldn't safely interact with enterprise databases.",
+    quote: "",
+    links: [
+      { label: "Reddit - r/AI_Agents", url: "https://www.reddit.com/r/AI_Agents/comments/1llwqqb/i_built_an_mcp_that_finally_makes_your_ai_agents/" }
+    ]
+  },
+  {
+    app: "MCP Value Skepticism — 'Just Give It CLI Access'",
+    tags: ["complexity"],
+    reason: "Significant segment of users who want AI to work with their internal tools but find MCP overly complex. Questions whether protocol overhead is justified.",
+    pain: "'I cannot for the life of me understand the value of MCPs.' Suggests many would prefer simpler integration paths like direct CLI or API access.",
+    quote: "",
+    links: [
+      { label: "Reddit - r/ClaudeAI", url: "https://www.reddit.com/r/ClaudeAI/comments/1pjpbji/i_cannot_for_the_life_of_me_understand_the_value/" }
+    ]
+  },
+  {
+    app: "Private Wikis / Internal GitHub Repos / Knowledge Bases",
+    tags: ["internal", "workflow"],
+    reason: "Most valuable organizational knowledge lives in internal documentation that AI agents can't access. Version mixing between outdated and current docs causes errors.",
+    pain: "AI agents fundamentally can't access the internal documentation they need to be useful in business contexts.",
+    quote: "Most valuable organizational knowledge lives in internal documentation that's not publicly available.",
+    links: [
+      { label: "HN - ContextOne", url: "https://news.ycombinator.com" }
+    ]
+  },
+  {
+    app: "Enterprise Identity + MCP Governance Layer",
+    tags: ["identity", "infra"],
+    reason: "9-year integration veteran identifies that MCP solves protocol but NOT the identity, authorization, and governance layer enterprises need.",
+    pain: "'The discovery-documentation-implementation problem is the core issue.' Building an MCP proxy/gateway for identity management, tool allowlists, and org policy.",
+    quote: "",
+    links: [
+      { label: "HN discussion", url: "https://news.ycombinator.com" }
+    ]
+  },
+  {
+    app: "Feature Flags / CI-CD / Monitoring / Legacy Systems",
+    tags: ["workflow", "internal", "custom-mcp"],
+    reason: "Developers constantly query feature flags (LaunchDarkly/Unleash), CI/CD (Jenkins/CircleCI), monitoring (Datadog/Grafana/PagerDuty), internal docs during development.",
+    pain: "'No official or community server exists for your data source.' Teams repeatedly build ad-hoc solutions for each internal tool.",
+    quote: "",
+    links: [
+      { label: "Lowcode Agency - Custom MCP Guide", url: "https://www.lowcode.agency/blog/build-custom-mcp-server-claude-code" }
+    ]
+  },
+  {
+    app: "CRM + ERP + Ticketing + Wiki (freeCodeCamp)",
+    tags: ["internal", "custom-mcp", "identity"],
+    reason: "Enterprises need CRM, ERP, ticketing, and docs accessible to AI. Before MCP: custom tool definitions per LLM provider, hardcoded data access, rebuild everything when switching models.",
+    pain: "'Without user-scoped access, you're building a data exfiltration tool with an AI wrapper.' Auth and access control remain unsolved.",
+    quote: "",
+    links: [
+      { label: "freeCodeCamp - MCP for Internal Data", url: "https://www.freecodecamp.org/news/how-to-build-mcp-servers-for-your-internal-data/" }
+    ]
+  },
+  {
+    app: "Private Enterprise APIs (Microsoft Foundry)",
+    tags: ["internal", "custom-mcp", "infra"],
+    reason: "Microsoft's own docs confirm: no existing MCP servers for most internal systems. Their solution requires Azure Functions, Azure API Center, and significant infrastructure.",
+    pain: "Even Microsoft acknowledges the gap. Solution requires substantial Azure infrastructure investment just to connect AI to internal APIs.",
+    quote: "",
+    links: [
+      { label: "Microsoft Learn - Build MCP Server", url: "https://learn.microsoft.com/en-us/azure/foundry/mcp/build-your-own-mcp-server" }
+    ]
+  },
+  {
+    app: "Proprietary Systems / Custom Workflows (Clarifai)",
+    tags: ["internal", "custom-mcp", "complexity"],
+    reason: "Organizations relying on proprietary systems, internal APIs, or custom workflows need full control over tool behavior, validation, response shaping, and business-rule schemas.",
+    pain: "Generic servers don't support custom logic, validation, or schemas tailored to business rules. Every org needs bespoke MCP development.",
+    quote: "",
+    links: [
+      { label: "Clarifai Blog - Custom MCP", url: "https://www.clarifai.com/blog/build-and-deploy-a-custom-mcp-server-from-scratch" }
+    ]
+  }
+];
+
 const tagLabels = {
   "no-mcp": "No MCP exists",
   "broken": "Broken / Buggy",
@@ -877,62 +1162,111 @@ const tagLabels = {
   "security": "Security Risk"
 };
 
-function render(filtered) {
-  const container = document.getElementById("cards");
+const internalTagLabels = {
+  "internal": "Internal Tools",
+  "custom-mcp": "Custom MCP Needed",
+  "workflow": "Workflow Automation",
+  "identity": "Identity / Access",
+  "infra": "Infrastructure",
+  "complexity": "Complexity Barrier"
+};
+
+function renderCards(filtered, containerId, labels) {
+  const container = document.getElementById(containerId);
   container.innerHTML = "";
   let linkCount = 0;
 
   filtered.forEach(c => {
     linkCount += c.links.length;
+    const allLabels = { ...tagLabels, ...internalTagLabels };
     const tags = c.tags.map(t =>
-      `<span class="tag tag-${t}">${tagLabels[t] || t}</span>`
+      `<span class="tag tag-${t}">${allLabels[t] || t}</span>`
     ).join(" ");
 
     const links = c.links.map(l =>
       `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`
     ).join("");
 
+    const quoteHtml = c.quote ? `<div class="card-quote">"${c.quote}"</div>` : "";
+
     container.innerHTML += `
-      <div class="card" data-tags="${c.tags.join(",")}" data-text="${(c.app + ' ' + c.reason + ' ' + c.pain).toLowerCase()}">
+      <div class="card" data-tags="${c.tags.join(",")}" data-text="${(c.app + ' ' + c.reason + ' ' + c.pain + ' ' + (c.quote||'')).toLowerCase()}">
         <div class="card-top">
           <span class="card-app">${c.app}</span>
           <span>${tags}</span>
         </div>
         <div class="card-reason">${c.reason}</div>
+        ${quoteHtml}
         <div class="card-pain">${c.pain}</div>
         <div class="card-links">${links}</div>
       </div>
     `;
   });
 
-  document.getElementById("total-count").textContent = filtered.length;
-  document.getElementById("source-count").textContent = linkCount;
+  return { count: filtered.length, links: linkCount };
 }
 
-// Filters
+// --- Tab switching ---
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+  });
+});
+
+// --- MCP Gaps filters ---
 let activeFilter = "all";
 document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeFilter = btn.dataset.filter;
-    applyFilters();
+    applyGapsFilters();
   });
 });
+document.getElementById("search").addEventListener("input", applyGapsFilters);
 
-document.getElementById("search").addEventListener("input", applyFilters);
-
-function applyFilters() {
+function applyGapsFilters() {
   const q = document.getElementById("search").value.toLowerCase();
   const filtered = cases.filter(c => {
     const matchesTag = activeFilter === "all" || c.tags.includes(activeFilter);
     const matchesSearch = !q || (c.app + " " + c.reason + " " + c.pain).toLowerCase().includes(q);
     return matchesTag && matchesSearch;
   });
-  render(filtered);
+  const stats = renderCards(filtered, "cards", tagLabels);
+  document.getElementById("total-count").textContent = stats.count;
+  document.getElementById("source-count").textContent = stats.links;
 }
 
-render(cases);
+// --- Internal Apps filters ---
+let activeFilterInt = "all";
+document.querySelectorAll(".filter-btn-int").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn-int").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilterInt = btn.dataset.filter;
+    applyInternalFilters();
+  });
+});
+document.getElementById("search-internal").addEventListener("input", applyInternalFilters);
+
+function applyInternalFilters() {
+  const q = document.getElementById("search-internal").value.toLowerCase();
+  const filtered = internalCases.filter(c => {
+    const matchesTag = activeFilterInt === "all" || c.tags.includes(activeFilterInt);
+    const matchesSearch = !q || (c.app + " " + c.reason + " " + c.pain + " " + (c.quote||"")).toLowerCase().includes(q);
+    return matchesTag && matchesSearch;
+  });
+  renderCards(filtered, "cards-internal", internalTagLabels);
+}
+
+// --- Init ---
+document.getElementById("gaps-badge").textContent = cases.length;
+document.getElementById("internal-badge").textContent = internalCases.length;
+applyGapsFilters();
+applyInternalFilters();
 </script>
 </body>
 </html>
