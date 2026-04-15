@@ -123,6 +123,7 @@
   .tag-platform { background: rgba(63,185,80,0.15); color: var(--green); }
   .tag-legacy { background: rgba(248,81,73,0.15); color: var(--red); }
   .tag-skepticism { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-security { background: rgba(248,81,73,0.25); color: #ff6b6b; }
   .card-pain {
     font-size: 13px;
     color: var(--text-muted);
@@ -182,6 +183,7 @@
   <button class="filter-btn" data-filter="platform">Platform issues</button>
   <button class="filter-btn" data-filter="legacy">Legacy / Enterprise</button>
   <button class="filter-btn" data-filter="skepticism">Skepticism</button>
+  <button class="filter-btn" data-filter="security">Security Risk</button>
 </div>
 
 <div class="container">
@@ -587,6 +589,280 @@ const cases = [
     links: [
       { label: "HN discussion", url: "https://news.ycombinator.com/item?id=47715475" }
     ]
+  },
+
+  // --- NEW: SAP DEEP DIVE ---
+  {
+    app: "SAP S/4HANA Cloud (Pipedream)",
+    tags: ["no-mcp", "legacy", "auth"],
+    reason: "SAP MCP Server tools completely unavailable in Pipedream — user lacks SAP partner access to even see tools. SAP's licensing model blocks integration before technical work begins.",
+    pain: "Even when an MCP server technically exists, SAP's partner access model makes it invisible to most users.",
+    links: [
+      { label: "GitHub - Pipedream #19733", url: "https://github.com/PipedreamHQ/pipedream/issues/19733" }
+    ]
+  },
+  {
+    app: "SAP ABAP (AI Code Generation)",
+    tags: ["legacy", "broken"],
+    reason: "AI assistants hallucinate class names, method signatures, and data types for SAP ABAP. Strict typing, 8-char parameter limits, and 131K+ pages of SDK docs make AI code non-compilable.",
+    pain: "General-purpose AI 'guesses at class names and data types specific to ABAP, resulting in non-compilable code.' Corporate lockdown prevents local MCP installation.",
+    links: [
+      { label: "AWS Labs MCP RFC #2800", url: "https://github.com/awslabs/mcp/issues/2800" }
+    ]
+  },
+  {
+    app: "SAP on AWS (Operations)",
+    tags: ["legacy", "context"],
+    reason: "SAP on AWS requires correlating data across SSMSAP, CloudWatch, and EC2 — complex identifier matching and timing alignment. Health summaries exceed context windows.",
+    pain: "AI hallucination risk with SAP operational commands in production. No MCP bridges SAP operations on AWS.",
+    links: [
+      { label: "AWS Labs MCP RFC #2743", url: "https://github.com/awslabs/mcp/issues/2743" }
+    ]
+  },
+  {
+    app: "SAP Fiori MCP Server (Official)",
+    tags: ["broken", "legacy"],
+    reason: "Official @sap-ux/fiori-mcp-server fails to start in Claude Code due to undeclared runtime dependency (apache-arrow). Silent failure via npx.",
+    pain: "SAP's own official MCP server has broken dependency management — users must manually debug missing packages.",
+    links: [
+      { label: "SAP Open UX Tools #4547", url: "https://github.com/SAP/open-ux-tools/issues/4547" }
+    ]
+  },
+  {
+    app: "SAP ABAP → Claude Bridge",
+    tags: ["legacy", "no-mcp"],
+    reason: "Building an MCP bridge for SAP ABAP requires managing credential security, supporting multiple SAP versions (ECC + S/4HANA), extracting SPRO config at scale, and maintaining 24 version-aware agents.",
+    pain: "No standardized Claude-to-SAP bridge exists. Requires custom delegation layers and version-specific logic for each SAP variant.",
+    links: [
+      { label: "GitHub - superclaude-for-sap #1", url: "https://github.com/babamba2/superclaude-for-sap/issues/1" }
+    ]
+  },
+
+  // --- NEW: NETSUITE ---
+  {
+    app: "NetSuite (Claude Code OAuth Broken)",
+    tags: ["auth", "broken", "legacy"],
+    reason: "Claude Code's OAuth fails to extract client credentials from NetSuite MCP servers — 'No client info found' error. Same server works in Claude Desktop. Closed as NOT_PLANNED after 60 days.",
+    pain: "Anthropic closed the bug without fixing. Duplicate issue also closed. Users forced to use Claude Desktop as workaround.",
+    links: [
+      { label: "Anthropic claude-code #11862", url: "https://github.com/anthropics/claude-code/issues/11862" }
+    ]
+  },
+  {
+    app: "NetSuite SuiteApp (MCP Deployment)",
+    tags: ["broken", "legacy"],
+    reason: "Deploying custom MCP tools as NetSuite SuiteApps fails with path validation errors. Template hardcodes sample namespace; missing schema and script files.",
+    pain: "Oracle's own MCP tooling template is brittle — namespace/path management breaks deployments.",
+    links: [
+      { label: "Oracle Samples #69", url: "https://github.com/oracle-samples/netsuite-suitecloud-samples/issues/69" }
+    ]
+  },
+
+  // --- NEW: SALESFORCE DEEP ISSUES ---
+  {
+    app: "Salesforce (Parallel Query Crashes)",
+    tags: ["broken", "context"],
+    reason: "AI agents initiate 5+ parallel Salesforce queries causing cascading timeouts. PermissionSet, User, Profile queries are inherently slow — parallel execution triggers API throttling.",
+    pain: "AI agents don't understand Salesforce API rate limits. Same queries succeed sequentially but agents default to parallel execution.",
+    links: [
+      { label: "GitHub - cirra-ai/skills #46", url: "https://github.com/cirra-ai/skills/issues/46" }
+    ]
+  },
+  {
+    app: "Salesforce MCP (Data-Only, No Admin)",
+    tags: ["broken", "legacy"],
+    reason: "Official Salesforce MCP server only allows data management — cannot configure the Salesforce platform itself. Required community replacement.",
+    pain: "Gap between basic CRUD operations and real enterprise Salesforce administration. Default MCP insufficient for platform work.",
+    links: [
+      { label: "MCP Servers #1683", url: "https://github.com/modelcontextprotocol/servers/issues/1683" }
+    ]
+  },
+
+  // --- NEW: MICROSOFT DYNAMICS 365 ---
+  {
+    app: "Microsoft Dynamics 365 (No Standard MCP)",
+    tags: ["no-mcp", "legacy"],
+    reason: "No standard Dynamics 365 MCP server exists. Teams must build custom implementations handling device code auth, FetchXML queries, token refresh/caching. 7 distinct tool definitions needed for basic pipeline queries.",
+    pain: "Building from scratch with complex auth flows. Zero ready-made solutions for one of the most common enterprise CRMs.",
+    links: [
+      { label: "GitHub - orion-partner-dynamics #2", url: "https://github.com/dwinter3/orion-partner-dynamics/issues/2" }
+    ]
+  },
+  {
+    app: "Microsoft Dynamics 365 (Rate Limiting)",
+    tags: ["broken", "legacy"],
+    reason: "Microsoft's own MCP server returns HTTP 429 rate limit errors even on single requests after 1-12 hours of inactivity. A single query gets blocked.",
+    pain: "Microsoft's own MCP infrastructure rate-limits even minimal usage. Unreliable for any production agent workflow.",
+    links: [
+      { label: "MicrosoftDocs/mcp #152", url: "https://github.com/MicrosoftDocs/mcp/issues/152" }
+    ]
+  },
+
+  // --- NEW: SERVICENOW (6 CRITICAL ISSUES) ---
+  {
+    app: "ServiceNow MCP (Auth Incompatibility)",
+    tags: ["auth", "legacy"],
+    reason: "ServiceNow MCP only supports password grant OAuth — requires all 4 credentials. No client credentials grant for service-to-service. No Azure AD compatibility.",
+    pain: "Auth model incompatible with modern enterprise SSO/service-to-service patterns. API endpoints hardcoded.",
+    links: [
+      { label: "GitHub - servicenow-mcp #50", url: "https://github.com/echelon-ai-labs/servicenow-mcp/issues/50" }
+    ]
+  },
+  {
+    app: "ServiceNow MCP (Session Hijacking)",
+    tags: ["security", "broken"],
+    reason: "CRITICAL: Authenticated attackers can hijack other users' SSE streams by guessing session IDs. Server verifies bearer tokens but fails to validate session ownership. Issue remains OPEN.",
+    pain: "Session hijacking exposes sensitive ServiceNow operational data. No fix available.",
+    links: [
+      { label: "GitHub - servicewow-mcp #28", url: "https://github.com/windoze95/servicewow-mcp/issues/28" }
+    ]
+  },
+  {
+    app: "ServiceNow MCP (Data Leakage)",
+    tags: ["security", "broken"],
+    reason: "ServiceNow MCP leaks raw API response bodies to AI clients — stack traces, database table names, SQL query fragments, and internal code paths via unfiltered error messages.",
+    pain: "Sensitive infrastructure details exposed directly to LLM clients. Error handler passes everything through unfiltered.",
+    links: [
+      { label: "GitHub - servicewow-mcp #37", url: "https://github.com/windoze95/servicewow-mcp/issues/37" }
+    ]
+  },
+  {
+    app: "ServiceNow MCP (Zombie Requests / DoS)",
+    tags: ["broken", "security"],
+    reason: "Retry logic allows unbounded sleep times when ServiceNow returns large Retry-After headers (3600s). LLM clients timeout at ~60s while MCP server remains frozen. Memory exhaustion.",
+    pain: "Pending promises accumulate causing memory exhaustion. Can be exploited as denial of service attack.",
+    links: [
+      { label: "GitHub - servicewow-mcp #56", url: "https://github.com/windoze95/servicewow-mcp/issues/56" }
+    ]
+  },
+  {
+    app: "ServiceNow MCP (Crash on Startup)",
+    tags: ["broken"],
+    reason: "ServiceNow MCP crashes immediately on startup — 'NoneType has no attribute tools_changed.' Breaking change between server code and newer MCP SDK versions.",
+    pain: "Completely unusable with Python 3.13 and latest MCP SDK. MCP SDK version incompatibilities break ServiceNow entirely.",
+    links: [
+      { label: "GitHub - servicenow-mcp-server #2", url: "https://github.com/LokiMCPUniverse/servicenow-mcp-server/issues/2" }
+    ]
+  },
+  {
+    app: "ServiceNow MCP (Docker Silent Failure)",
+    tags: ["broken", "platform"],
+    reason: "Docker container silently loads zero tools (out of 92 available) because Dockerfile omits copying the config directory. No clear error message.",
+    pain: "ServiceNow MCP deployment broken by default — silent failure loads no tools. Users must manually discover the missing COPY command.",
+    links: [
+      { label: "GitHub - servicenow-mcp #34", url: "https://github.com/echelon-ai-labs/servicenow-mcp/issues/34" }
+    ]
+  },
+
+  // --- NEW: MICROSOFT 365 / SHAREPOINT ---
+  {
+    app: "Microsoft 365 / Slack (Read-Only MCP)",
+    tags: ["broken", "legacy"],
+    reason: "Claude's official MCP connectors are read-heavy, lacking critical write operations. Cannot create Slack channels, Teams channels, or upload files to SharePoint.",
+    pain: "User stuck at 67% automation (8/12 workflow steps) — remaining 33% requires manual work. Impacts 3-5 client meetings daily across 15 accounts.",
+    links: [
+      { label: "Anthropic claude-ai-mcp #147", url: "https://github.com/anthropics/claude-ai-mcp/issues/147" }
+    ]
+  },
+  {
+    app: "SharePoint MCP (OAuth Chat Failure)",
+    tags: ["auth", "broken"],
+    reason: "SharePoint OAuth sends client secret ID instead of actual secret value to Azure AD when triggered from chat. Error: 'AADSTS700025: invalid_client_secret.' Works from config UI but breaks in agent sessions.",
+    pain: "Authentication works during setup but breaks when agents actually try to use it during conversations.",
+    links: [
+      { label: "GitHub - elitea_issues #4667", url: "https://github.com/EliteaAI/elitea_issues/issues/4667" }
+    ]
+  },
+  {
+    app: "Microsoft 365 MCP (Excessive OAuth Scopes)",
+    tags: ["auth", "security"],
+    reason: "MS 365 MCP org-mode requests 40+ OAuth scopes simultaneously. Cannot selectively enable only Teams without also requesting SharePoint, shared mailboxes, admin tools.",
+    pain: "IT admins refuse to consent to unnecessary scopes. Teams running duplicate MCP servers as workaround for narrower scope sets. Violates least-privilege principle.",
+    links: [
+      { label: "GitHub - ms-365-mcp-server #390", url: "https://github.com/Softeria/ms-365-mcp-server/issues/390" }
+    ]
+  },
+
+  // --- NEW: JIRA ---
+  {
+    app: "Jira MCP (Missing Return Values)",
+    tags: ["broken"],
+    reason: "Jira MCP's attach_file_to_issue function doesn't return media collection IDs needed for Atlassian Document Format embedding.",
+    pain: "Prevents automated document workflows where attachments need to be referenced inline in Jira issues.",
+    links: [
+      { label: "MCP Servers #3128", url: "https://github.com/modelcontextprotocol/servers/issues/3128" }
+    ]
+  },
+
+  // --- NEW: MAINFRAME / LEGACY ---
+  {
+    app: "IBM Z Mainframe (COBOL, PL/I, HLASM)",
+    tags: ["legacy", "no-mcp"],
+    reason: "Mainframe code analysis requires semantic info — symbol definitions, references, call-trees — but no MCP server exposed this. AI forced to 're-implement parsers or rely on partial heuristics.'",
+    pain: "COBOL, PL/I, HLASM languages lack AI-accessible semantic APIs. IBM eventually built custom tools (v6.5.0) but the initial gap was total.",
+    links: [
+      { label: "IBM Z Open Editor #594", url: "https://github.com/IBM/zopeneditor-about/issues/594" }
+    ]
+  },
+  {
+    app: "Legacy Databases (Enterprise-wide)",
+    tags: ["legacy", "no-mcp"],
+    reason: "Legacy schemas use cryptic table/column names (e.g., 'cust_mst' for Customer) that AI cannot interpret. Schema ambiguities cause 42% of unplanned database outages.",
+    pain: "Nearly one-third of data engineering resources wasted 'deciphering cryptic schemas instead of building value.' No safe NL-to-SQL translation for legacy schemas.",
+    links: [
+      { label: "Medium - AI + Legacy DBs", url: "https://limcheekin.medium.com/ai-is-ready-your-legacy-database-isnt-let-s-fix-that-f28013a2f833" }
+    ]
+  },
+
+  // --- NEW: HEALTHCARE ---
+  {
+    app: "HAPI FHIR (EHR MCP Broken)",
+    tags: ["broken", "legacy"],
+    reason: "Enabling MCP on HAPI FHIR JPA Server fails with 'No mapping for GET /mcp/messages.' Regression between versions — works in some Docker images but not others.",
+    pain: "The FHIR reference implementation has broken/regressed MCP support. Healthcare AI integration unreliable at the foundation layer.",
+    links: [
+      { label: "HAPI FHIR #873", url: "https://github.com/hapifhir/hapi-fhir-jpaserver-starter/issues/873" }
+    ]
+  },
+  {
+    app: "Epic / Cerner EHR (via FHIR)",
+    tags: ["legacy", "auth", "no-mcp"],
+    reason: "Integrating AI with live EHR requires SMART on FHIR OAuth2, FHIR R4 Subscriptions for real-time events, and complex data normalization. The FHIR-to-AI aggregation layer is missing.",
+    pain: "No standardized FHIR-to-AI data normalization pipeline. 'bundle_to_case()' conversion is a critical missing piece — data quality directly impacts AI reasoning about patients.",
+    links: [
+      { label: "GitHub - shadi #25", url: "https://github.com/noahvar15/shadi/issues/25" }
+    ]
+  },
+
+  // --- NEW: INDUSTRIAL / SCADA ---
+  {
+    app: "WinCC OA SCADA (Security Critical)",
+    tags: ["security", "legacy"],
+    reason: "CRITICAL: SCADA MCP server accepts unsigned, unauthenticated messages despite controlling industrial processes. Prompt injection could issue unauthorized write commands to datapoints.",
+    pain: "No cryptographic signing, no replay attack prevention, no client auth. Violates ISA/IEC 62443 and NIST SP 800-82 industrial security standards.",
+    links: [
+      { label: "GitHub - winccoa-mcp #29", url: "https://github.com/winccoa/winccoa-ae-js-mcpserver/issues/29" }
+    ]
+  },
+  {
+    app: "FUXA SCADA/HMI Platform",
+    tags: ["no-mcp", "legacy"],
+    reason: "Open-source SCADA platform FUXA has only 'simple Web APIs' without complete programmatic interface. No MCP server wrapper exists.",
+    pain: "Users want LLMs to generate monitoring dashboards but cannot. Community skeptical AI is 'less efficient than using FUXA's UI directly.'",
+    links: [
+      { label: "GitHub - FUXA #2031", url: "https://github.com/frangoteam/FUXA/issues/2031" }
+    ]
+  },
+
+  // --- NEW: ENTERPRISE GOVERNANCE ---
+  {
+    app: "Enterprise MCP Governance (Cross-cutting)",
+    tags: ["legacy", "security", "skepticism"],
+    reason: "No centralized enterprise management for MCP servers. No way to enforce org-wide security standards, restrict to approved servers, or track usage. Closed as NOT_PLANNED by Anthropic.",
+    pain: "A 200+ developer org needs: registry-based server approval, instant security response, compliance enforcement. None of it exists. Anthropic rejected the request.",
+    links: [
+      { label: "Anthropic claude-code #7992", url: "https://github.com/anthropics/claude-code/issues/7992" }
+    ]
   }
 ];
 
@@ -597,7 +873,8 @@ const tagLabels = {
   "context": "Context / Scale",
   "platform": "Platform issues",
   "legacy": "Legacy / Enterprise",
-  "skepticism": "Skepticism"
+  "skepticism": "Skepticism",
+  "security": "Security Risk"
 };
 
 function render(filtered) {
